@@ -1,0 +1,16 @@
+{
+    "manifest_version": 3,
+    "name": "PatternLog",
+    "version": "1.0",
+    "description": "Track LeetCode problems by DSA patterns",
+    "permissions": ["storage", "activeTab"],
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "content_scripts": [
+        {
+            "matches": ["https://leetcode.com/problems/*"],
+            "js": ["content.js"]
+        }
+    ]
+}
