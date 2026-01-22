@@ -1,9 +1,15 @@
 let currentProblem = null;
+let currentDifficulty = "Unknown";
+
 chrome.runtime.onMessage.addListener((message)=>{
     if(message.type === "PROBLEM_DATA"){
         currentProblem = message.name;
+        currentDifficulty = message.difficulty || "Unknown";
         enableControls();
-        document.getElementById("status").textContent = `Detected: ${currentProblem}`;
+        
+        const difficultyClass = currentDifficulty.toLowerCase();
+        document.getElementById("status").innerHTML = 
+            `Detected: ${currentProblem} <span class="difficulty ${difficultyClass}">[${currentDifficulty}]</span>`;
     }
 });
 
@@ -60,7 +66,9 @@ function renderRevisionList(problems){
       .filter(p => p.revision)
       .forEach(p => {
         const li = document.createElement("li");
-        li.textContent = `${p.name} (${p.pattern})`;
+        const difficulty = p.difficulty || "Unknown";
+        const difficultyClass = difficulty.toLowerCase();
+        li.innerHTML = `${p.name} <span class="difficulty ${difficultyClass}">[${difficulty}]</span> (${p.pattern})`;
         ul.appendChild(li);
       });
 }
@@ -74,6 +82,7 @@ document.getElementById("saveBtn").addEventListener("click", ()=> {
     const entry = {
         name: currentProblem,
         pattern,
+        difficulty: currentDifficulty,
         confusing,
         revision: false,
         date: Date.now()
@@ -94,6 +103,17 @@ document.getElementById("saveBtn").addEventListener("click", ()=> {
 function renderStats(problems){
     const total = problems.length;
     const confusingProblems = problems.filter(p => p.confusing);
+    
+    // Difficulty breakdown
+    const difficultyMap = { Easy: 0, Medium: 0, Hard: 0 };
+    problems.forEach(p => {
+        const diff = p.difficulty || "Unknown";
+        if(difficultyMap.hasOwnProperty(diff)){
+            difficultyMap[diff]++;
+        }
+    });
+    
+    // Topic breakdown for confusing problems
     const topicMap = {};
     confusingProblems.forEach(p=>{
         if(!topicMap[p.pattern]){
@@ -101,6 +121,7 @@ function renderStats(problems){
         }
         topicMap[p.pattern]++;
     });
+    
     let topicHTML = "";
     for(const topic in topicMap){
         topicHTML+= `<p> ${topic}: ${topicMap[topic]}</p>`
@@ -108,6 +129,8 @@ function renderStats(problems){
 
     document.getElementById("stats").innerHTML = 
     `<p><strong>Total Solved: </strong> ${total}</p>
+    <p><strong>By Difficulty: </strong></p>
+    <p class="stat-indent"><span class="difficulty easy">Easy:</span> ${difficultyMap.Easy} | <span class="difficulty medium">Medium:</span> ${difficultyMap.Medium} | <span class="difficulty hard">Hard:</span> ${difficultyMap.Hard}</p>
     <p><strong>Total Confusing: </strong> ${confusingProblems.length}</p>
     <hr/>
     <p><strong>Confusing by topic: </strong></p>
