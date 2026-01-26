@@ -1,20 +1,36 @@
 chrome.runtime.onMessage.addListener((message) => {
         if(message.type === "CHECK_PROBLEM"){
-            sendProblemTitle();
+            sendProblemData();
         }
     })
 
-function sendProblemTitle(){
+function sendProblemData(){
     const titleElement = document.querySelector('div.text-title-large');
-            if(titleElement){
-            const problemName = titleElement.innerText.trim();
-            chrome.runtime.sendMessage({
+    const difficultyElement = document.querySelector('div[class*="text-difficulty"]');
+    
+    if(titleElement){
+        const problemName = titleElement.innerText.trim();
+        let difficulty = "Unknown";
+        
+        if(difficultyElement){
+            const diffText = difficultyElement.innerText.trim();
+            if(diffText.includes("Easy")){
+                difficulty = "Easy";
+            } else if(diffText.includes("Medium")){
+                difficulty = "Medium";
+            } else if(diffText.includes("Hard")){
+                difficulty = "Hard";
+            }
+        }
+        
+        chrome.runtime.sendMessage({
             type: "PROBLEM_DATA",
-            name: problemName
+            name: problemName,
+            difficulty: difficulty
         })
     }
     else{
-    setTimeout(sendProblemTitle, 500);
+        setTimeout(sendProblemData, 500);
     }
 }
 
